@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>リアル字幕室到着報告アプリ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+        .container {
+            transition: transform 0.5s ease-in-out;
+            max-height: 90vh;
+            overflow-y: auto;
+            max-width: 90vw;
+        }
+        .hidden {
+            display: none;
+        }
+        .radio-group {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: flex-start;
+            gap: 1rem;
+        }
+        .radio-group label {
+            display: flex;
+            align-items: center;
+        }
+        .left-aligned-group {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        .program-list-item {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            width: 100%;
+        }
+        @media (min-width: 640px) {
+            .program-list-item {
+                flex-direction: row;
+                justify-content: space-between;
+                align-items: center;
+            }
+        }
+        .list-item-content {
+            display: flex;
+            flex-direction: row;
+            flex-grow: 1;
+            align-items: center;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen p-4">
+    <div class="relative w-full max-w-2xl mx-auto overflow-hidden">
+        <!-- Main Application Screen -->
+        <div id="mainApp" class="container bg-white p-8 rounded-2xl shadow-xl w-full">
+            <div class="flex justify-center items-center mb-6">
+                <h1 class="text-3xl font-bold text-gray-800">リアル字幕室到着報告アプリver.01</h1>
+            </div>
+            
+            <p class="text-center text-gray-600 mb-8 leading-relaxed">
+                このアプリは、到着連絡を簡単におこない、<br>チャット連絡を忘れた場合に、お知らせをしてくれるアプリです。
+            </p>
+
+            <!-- Input Section -->
+            <div class="space-y-6 mb-8">
+                <!-- Program Name Radio Buttons -->
+                <div class="space-y-4 left-aligned-group">
+                    <label class="block text-gray-700 font-medium mb-2">番組名</label>
+                    <div id="programRadioButtons">
+                        <!-- Radio buttons will be dynamically added here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex justify-center space-x-4">
+                <button id="arrivalButton" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-xl shadow-md transition duration-200 transform hover:scale-105">
+                    到着を報告
+                </button>
+                <button id="settingsButton" class="bg-gray-500 hover:bg-gray-600 text-white font-bold py-3 px-6 rounded-xl shadow-md transition duration-200 transform hover:scale-105">
+                    番組設定
+                </button>
+            </div>
+        </div>
+
+        <!-- Settings Screen -->
+        <div id="settingsApp" class="container bg-white p-8 rounded-2xl shadow-xl w-full absolute top-0 left-full">
+            <div class="flex justify-between items-center mb-6">
+                <h1 class="text-3xl font-bold text-gray-800">番組設定</h1>
+                <button id="backButton" class="text-gray-500 hover:text-gray-700 transition duration-200">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                    </svg>
+                </button>
+            </div>
+
+            <p class="text-center text-gray-600 mb-8">番組の追加、編集、削除ができます。</p>
+            
+            <!-- Add/Edit Program Section -->
+            <div class="pt-4 border-t border-gray-200">
+                <h3 id="addEditTitle" class="text-xl font-bold text-gray-800 mb-4">新しい番組を追加</h3>
+                <div class="space-y-2 mb-8">
+                    <input type="text" id="programNameInput" class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="番組名">
+                    
+                    <div id="programTypeRadios" class="flex items-center space-x-4">
+                        <label class="flex items-center">
+                            <input type="radio" name="programType" value="regular" id="regularProgramRadio" class="form-radio h-4 w-4 text-purple-600 focus:ring-purple-500" checked>
+                            <span class="ml-2 text-gray-700">レギュラー番組</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="radio" name="programType" value="special" id="specialProgramRadio" class="form-radio h-4 w-4 text-purple-600 focus:ring-purple-500">
+                            <span class="ml-2 text-gray-700">特番</span>
+                        </label>
+                    </div>
+
+                    <div id="regularDayRadios" class="flex flex-wrap items-center space-x-4 mt-4 hidden">
+                        <label class="flex items-center">
+                            <input type="radio" name="day" value="月" class="form-radio h-4 w-4 text-purple-600 focus:ring-purple-500">
+                            <span class="ml-2 text-gray-700">月</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="radio" name="day" value="火" class="form-radio h-4 w-4 text-purple-600 focus:ring-purple-500">
+                            <span class="ml-2 text-gray-700">火</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="radio" name="day" value="水" class="form-radio h-4 w-4 text-purple-600 focus:ring-purple-500">
+                            <span class="ml-2 text-gray-700">水</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="radio" name="day" value="木" class="form-radio h-4 w-4 text-purple-600 focus:ring-purple-500">
+                            <span class="ml-2 text-gray-700">木</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="radio" name="day" value="金" class="form-radio h-4 w-4 text-purple-600 focus:ring-purple-500">
+                            <span class="ml-2 text-gray-700">金</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="radio" name="day" value="土" class="form-radio h-4 w-4 text-purple-600 focus:ring-purple-500">
+                            <span class="ml-2 text-gray-700">土</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="radio" name="day" value="日" class="form-radio h-4 w-4 text-purple-600 focus:ring-purple-500">
+                            <span class="ml-2 text-gray-700">日</span>
+                        </label>
+                    </div>
+
+                    <div id="timeInputs" class="space-y-2">
+                        <input type="time" id="regularTimeInput" class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500">
+                    </div>
+
+                    <button id="saveProgramButton" class="w-full bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 px-6 rounded-xl shadow-md transition duration-200">
+                        保存
+                    </button>
+                </div>
+            </div>
+
+            <!-- Program List -->
+            <div class="mb-8">
+                <h3 class="text-xl font-bold text-gray-800 mb-4">番組リスト</h3>
+                <ul id="programList" class="space-y-4">
+                    <!-- Program items will be dynamically added here -->
+                </ul>
+            </div>
+            
+            <!-- リマインダー設定のUIを追加 -->
+            <div class="pt-4 border-t border-gray-200">
+                <h3 class="text-xl font-bold text-gray-800 mb-4">リマインダー通知時間</h3>
+                <div class="space-y-2">
+                    <label for="reminderRange" class="block text-gray-700">放送開始の<span id="rangeValue">30</span>分前までに通知</label>
+                    <input type="range" id="reminderRange" min="1" max="60" value="30" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer">
+                </div>
+            </div>
+        </div>
+        
+        <!-- Message Box for Alerts -->
+        <div id="messageBox" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden flex items-center justify-center p-4 z-50">
+            <div class="bg-white p-6 rounded-xl shadow-lg w-full max-w-sm text-center">
+                <p id="messageBoxText" class="text-gray-800 mb-4"></p>
+                <button id="closeMessageBox" class="bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition duration-200">閉じる</button>
+            </div>
+        </div>
+        
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // =========================================================
+            //  設定セクション
+            // =========================================================
+            const WEBHOOK_URL = "https://chat.googleapis.com/v1/spaces/AAAAkxJeY0k/messages?key=AIzaSyDdI0hCZtE6vySjMm-WEfRq3CPzqKqqsHI&token=9AU6jKRDefntagtRt_2JH1DAYuoa6xfu9V0GNlNb25o";
+            const PROGRAMS_STORAGE_KEY = 'programs';
+            const REPORTED_STORAGE_KEY = 'reported_programs';
+            const REMINDED_STORAGE_KEY = 'reminded_programs';
+            const REMINDER_SETTINGS_STORAGE_KEY = 'reminder_settings';
+
+            // =========================================================
+            //  UI要素の取得
+            // =========================================================
+            const mainApp = document.getElementById('mainApp');
+            const settingsApp = document.getElementById('settingsApp');
+            const settingsButton = document.getElementById('settingsButton');
+            const backButton = document.getElementById('backButton');
+            const programRadioButtons = document.getElementById('programRadioButtons');
+            const arrivalButton = document.getElementById('arrivalButton');
+            const messageBox = document.getElementById('messageBox');
+            const messageBoxText = document.getElementById('messageBoxText');
+            const closeMessageBoxButton = document.getElementById('closeMessageBox');
+
+            // Settings UI elements
+            const programList = document.getElementById('programList');
+            const programNameInput = document.getElementById('programNameInput');
+            const saveProgramButton = document.getElementById('saveProgramButton');
+            const addEditTitle = document.getElementById('addEditTitle');
+
+            const timeInputsDiv = document.getElementById('timeInputs');
+            const programTypeRadios = document.getElementById('programTypeRadios');
+            const regularProgramRadio = document.getElementById('regularProgramRadio');
+            const specialProgramRadio = document.getElementById('specialProgramRadio');
+            const regularDayRadios = document.getElementById('regularDayRadios');
+            let currentEditId = null;
+
+            const reminderRange = document.getElementById('reminderRange');
+            const rangeValue = document.getElementById('rangeValue');
+            
+            // =========================================================
+            //  データ管理
+            // =========================================================
+            const defaultPrograms = [
+                { id: "yusate_mon", baseName: "ゆうサテ", type: "regular", day: "月", scheduledTime: "16:54" },
+                { id: "yusate_tue", baseName: "ゆうサテ", type: "regular", day: "火", scheduledTime: "16:54" },
+                { id: "yusate_wed", baseName: "ゆうサテ", type: "regular", day: "水", scheduledTime: "16:54" },
+                { id: "yusate_thu", baseName: "ゆうサテ", type: "regular", day: "木", scheduledTime: "16:54" },
+                { id: "yusate_fri", baseName: "ゆうサテ", type: "regular", day: "金", scheduledTime: "16:54" },
+                { id: "txn_sat_am", baseName: "TXNニュース", type: "regular", day: "土", scheduledTime: "11:30" },
+                { id: "txn_sat_pm", baseName: "TXNニュース", type: "regular", day: "土", scheduledTime: "17:20" },
+                { id: "txn_sun", baseName: "TXNニュース", type: "regular", day: "日", scheduledTime: "17:20" },
+            ];
+            
+            let programs = JSON.parse(localStorage.getItem(PROGRAMS_STORAGE_KEY)) || defaultPrograms;
+            let reportedPrograms = JSON.parse(localStorage.getItem(REPORTED_STORAGE_KEY)) || [];
+            let remindedPrograms = JSON.parse(localStorage.getItem(REMINDED_STORAGE_KEY)) || [];
+            let reminderRangeValue = JSON.parse(localStorage.getItem(REMINDER_SETTINGS_STORAGE_KEY)) || 30;
+
+            if (!localStorage.getItem(PROGRAMS_STORAGE_KEY)) {
+                localStorage.setItem(PROGRAMS_STORAGE_KEY, JSON.stringify(defaultPrograms));
+            }
+            if (!localStorage.getItem(REMINDER_SETTINGS_STORAGE_KEY)) {
+                localStorage.setItem(REMINDER_SETTINGS_STORAGE_KEY, JSON.stringify(reminderRangeValue));
+            }
+
+            const savePrograms = () => {
+                localStorage.setItem(PROGRAMS_STORAGE_KEY, JSON.stringify(programs));
+            };
+
+            const saveReportedPrograms = () => {
+                localStorage.setItem(REPORTED_STORAGE_KEY, JSON.stringify(reportedPrograms));
+            };
+
+            const saveRemindedPrograms = () => {
+                localStorage.setItem(REMINDED_STORAGE_KEY, JSON.stringify(remindedPrograms));
+            };
+            
+            const saveReminderSettings = (value) => {
+                localStorage.setItem(REMINDER_SETTINGS_STORAGE_KEY, JSON.stringify(value));
+            };
+
+            // =========================================================
+            //  画面レンダリング
+            // =========================================================
+            const renderProgramRadioButtons = () => {
+                programRadioButtons.innerHTML = '';
+                
+                const yusatePrograms = programs.filter(p => p.baseName === "ゆうサテ");
+                const txnPrograms = programs.filter(p => p.baseName === "TXNニュース");
+                const specialPrograms = programs.filter(p => p.type === "special");
+
+                if (yusatePrograms.length > 0) {
+                    const yusateGroup = document.createElement('div');
+                    yusateGroup.classList.add('left-aligned-group', 'mb-4');
+                    yusateGroup.innerHTML = `<label class="block text-gray-700 font-medium mb-1">ゆうサテ</label>`;
+                    
+                    const radioContainer = document.createElement('div');
+                    radioContainer.classList.add('flex', 'flex-wrap', 'gap-2');
+                    yusatePrograms.forEach(program => {
+                        const label = document.createElement('label');
+                        label.classList.add('flex', 'items-center', 'pr-4');
+                        label.innerHTML = `
+                            <input type="radio" name="program" value="${program.id}" class="form-radio h-4 w-4 text-blue-600 focus:ring-blue-500 transition duration-200">
+                            <span class="ml-2 text-gray-700">${program.day}</span>
+                        `;
+                        radioContainer.appendChild(label);
+                    });
+                    yusateGroup.appendChild(radioContainer);
+                    programRadioButtons.appendChild(yusateGroup);
+                }
+
+                if (txnPrograms.length > 0) {
+                    const txnGroup = document.createElement('div');
+                    txnGroup.classList.add('left-aligned-group', 'mb-4');
+                    txnGroup.innerHTML = `<label class="block text-gray-700 font-medium mb-1">TXNニュース</label>`;
+                    
+                    const radioContainer = document.createElement('div');
+                    radioContainer.classList.add('flex', 'flex-wrap', 'gap-2');
+                    txnPrograms.forEach(program => {
+                        const label = document.createElement('label');
+                        label.classList.add('flex', 'items-center', 'pr-4');
+                        label.innerHTML = `
+                            <input type="radio" name="program" value="${program.id}" class="form-radio h-4 w-4 text-blue-600 focus:ring-blue-500 transition duration-200">
+                            <span class="ml-2 text-gray-700">${program.day}</span>
+                        `;
+                        radioContainer.appendChild(label);
+                    });
+                    txnGroup.appendChild(radioContainer);
+                    programRadioButtons.appendChild(txnGroup);
+                }
+                
+                if (specialPrograms.length > 0) {
+                    const specialGroup = document.createElement('div');
+                    specialGroup.classList.add('left-aligned-group', 'mb-4');
+                    specialGroup.innerHTML = `<label class="block text-gray-700 font-medium mb-1">特番</label>`;
+                    specialPrograms.forEach(program => {
+                         const label = document.createElement('label');
+                        label.classList.add('flex', 'items-center', 'pr-4');
+                        label.innerHTML = `
+                            <input type="radio" name="program" value="${program.id}" class="form-radio h-4 w-4 text-blue-600 focus:ring-blue-500 transition duration-200">
+                            <span class="ml-2 text-gray-700">${program.baseName}</span>
+                        `;
+                        specialGroup.appendChild(label);
+                    });
+                    programRadioButtons.appendChild(specialGroup);
+                }
+            };
+
+            const renderSettingsList = () => {
+                programList.innerHTML = '';
+                programs.forEach(program => {
+                    const li = document.createElement('li');
+                    li.classList.add('flex', 'justify-between', 'items-center', 'p-3', 'bg-gray-50', 'rounded-lg', 'border-gray-200', 'program-list-item');
+                    
+                    const contentDiv = document.createElement('div');
+                    contentDiv.classList.add('flex', 'flex-grow', 'flex-col', 'sm:flex-row', 'sm:items-center', 'sm:space-x-4');
+
+                    const nameSpan = document.createElement('span');
+                    nameSpan.classList.add('font-medium', 'text-gray-800', 'text-sm', 'sm:text-base', 'flex-1', 'inline-editable');
+                    nameSpan.textContent = program.baseName;
+                    nameSpan.dataset.id = program.id;
+                    nameSpan.dataset.field = 'baseName';
+                    nameSpan.dataset.type = program.type;
+
+                    const daySpan = document.createElement('span');
+                    daySpan.classList.add('text-sm', 'text-gray-500', 'flex-1', 'inline-editable');
+                    daySpan.textContent = program.day;
+                    daySpan.dataset.id = program.id;
+                    daySpan.dataset.field = 'day';
+                    daySpan.dataset.type = program.type;
+
+                    const timeSpan = document.createElement('span');
+                    timeSpan.classList.add('text-sm', 'text-gray-500', 'flex-1', 'inline-editable');
+                    timeSpan.textContent = program.scheduledTime ? `(${program.scheduledTime})` : '(時間設定なし)';
+                    timeSpan.dataset.id = program.id;
+                    timeSpan.dataset.field = 'time';
+                    timeSpan.dataset.type = program.type;
+
+                    contentDiv.appendChild(nameSpan);
+                    if (program.type === 'regular') {
+                        contentDiv.appendChild(daySpan);
+                    }
+                    contentDiv.appendChild(timeSpan);
+                    
+                    const buttonsDiv = document.createElement('div');
+                    buttonsDiv.classList.add('flex', 'space-x-2', 'mt-2', 'sm:mt-0');
+                    
+                    const deleteButton = document.createElement('button');
+                    deleteButton.classList.add('delete-btn', 'text-red-500', 'hover:text-red-700');
+                    deleteButton.dataset.id = program.id;
+                    deleteButton.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 inline" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>`;
+                    
+                    buttonsDiv.appendChild(deleteButton);
+                    
+                    li.appendChild(contentDiv);
+                    li.appendChild(buttonsDiv);
+                    
+                    programList.appendChild(li);
+                });
+                
+                programList.querySelectorAll('.inline-editable').forEach(field => {
+                    field.addEventListener('click', handleInlineEdit);
+                });
+                programList.querySelectorAll('.delete-btn').forEach(button => {
+                    button.addEventListener('click', handleDeleteProgram);
+                });
+            };
+
+            const handleInlineEdit = (e) => {
+                const field = e.target;
+                const programId = field.dataset.id;
+                const programToEdit = programs.find(p => p.id === programId);
+                const fieldName = field.dataset.field;
+                const fieldType = field.dataset.type;
+
+                const originalValue = fieldName === 'baseName' ? programToEdit.baseName : fieldName === 'day' ? programToEdit.day.replace(/[（）]/g, '') : programToEdit.scheduledTime;
+                
+                let inputType;
+                if (fieldName === 'baseName' || fieldName === 'day') {
+                    inputType = 'text';
+                } else if (fieldName === 'time' && fieldType === 'special') {
+                    inputType = 'datetime-local';
+                } else {
+                    inputType = 'time';
+                }
+
+                const input = document.createElement('input');
+                input.type = inputType;
+                input.value = originalValue;
+                input.classList.add('w-full', 'p-1', 'border', 'border-gray-300', 'rounded', 'focus:outline-none', 'focus:ring-2', 'focus:ring-purple-500');
+                
+                field.replaceWith(input);
+                input.focus();
+                
+                input.addEventListener('blur', () => {
+                    const newValue = input.value.trim();
+                    const updatedProgram = { ...programToEdit };
+                    if (newValue !== originalValue) {
+                        if (fieldName === 'baseName') {
+                            updatedProgram.baseName = newValue;
+                            if (updatedProgram.type === 'regular') {
+                                updatedProgram.name = `${newValue}${updatedProgram.day}`;
+                            } else {
+                                updatedProgram.name = newValue;
+                            }
+                        } else if (fieldName === 'day') {
+                            updatedProgram.day = newValue;
+                            if (updatedProgram.type === 'regular') {
+                                updatedProgram.name = `${updatedProgram.baseName}${newValue}`;
+                            } else {
+                                updatedProgram.name = newValue;
+                            }
+                        } else {
+                            updatedProgram.scheduledTime = newValue;
+                        }
+                        programs = programs.map(p => p.id === programId ? updatedProgram : p);
+                        savePrograms();
+                    }
+                    renderSettingsList();
+                    renderProgramRadioButtons();
+                });
+                
+                input.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') {
+                        input.blur();
+                    }
+                });
+            };
+            
+            // =========================================================
+            //  UIイベントハンドラ (Main App)
+            // =========================================================
+            settingsButton.addEventListener('click', () => {
+                mainApp.style.transform = 'translateX(-100%)';
+                settingsApp.style.left = '0';
+                renderSettingsList();
+            });
+
+            backButton.addEventListener('click', () => {
+                mainApp.style.transform = 'translateX(0)';
+                settingsApp.style.left = '100%';
+                renderProgramRadioButtons();
+            });
+
+            const showMessageBox = (message) => {
+                messageBoxText.textContent = message;
+                messageBox.classList.remove('hidden');
+            };
+
+            const hideMessageBox = () => {
+                messageBox.classList.add('hidden');
+            };
+
+            closeMessageBoxButton.addEventListener('click', hideMessageBox);
+
+            const sendToGoogleChat = async (message) => {
+                // --- 修正点: チャット送信ロックの判定を追加 ---
+                if (localStorage.getItem('chat_lock') === 'true') {
+                    showMessageBox('チャット送信はロックされています。設定を確認してください。');
+                    return;
+                }
+
+                showMessageBox('Google Chatにメッセージを送信中...');
+                
+                try {
+                    const response = await fetch(WEBHOOK_URL, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json; charset=UTF-8',
+                        },
+                        body: JSON.stringify({ text: message })
+                    });
+                    
+                    if (response.ok) {
+                        showMessageBox('メッセージが正常に送信されました！');
+                    } else {
+                        showMessageBox(`送信に失敗しました。ステータスコード: ${response.status}`);
+                        console.error('送信エラー:', response.statusText);
+                    }
+                } catch (error) {
+                    showMessageBox('送信中にネットワークエラーが発生しました。URLを確認してください。');
+                    console.error('ネットワークエラー:', error);
+                }
+            };
+            
+            const checkReminder = () => {
+                const now = new Date();
+                const nowMinutes = now.getHours() * 60 + now.getMinutes();
+                const currentDay = ['日', '月', '火', '水', '木', '金', '土'][now.getDay()];
+
+                programs.forEach(program => {
+                    if (program.scheduledTime) {
+                        const [programHours, programMinutes] = program.scheduledTime.split(':').map(Number);
+                        const scheduledTotalMinutes = programHours * 60 + programMinutes;
+
+                        const minutesUntilProgram = scheduledTotalMinutes - nowMinutes;
+
+                        const isWithinReminderRange = minutesUntilProgram <= reminderRangeValue && minutesUntilProgram > 0;
+                        const isReported = reportedPrograms.includes(program.name);
+                        const hasBeenReminded = remindedPrograms.includes(program.name);
+
+                        if (program.type === 'regular' && program.day === currentDay && isWithinReminderRange && !isReported && !hasBeenReminded) {
+                            const message = `🚨 到着リマインダー 🚨\n\n番組「${program.baseName}${program.day}」の放送まで残り${minutesUntilProgram}分です。\n\n**到着連絡が届いていません。担当者に至急確認してください。**`;
+                            sendToGoogleChat(message);
+
+                            remindedPrograms.push(program.name);
+                            saveRemindedPrograms();
+                        }
+                    }
+                });
+            };
+            
+            checkReminder();
+            setInterval(checkReminder, 60000);
+
+            const handleArrivalReport = () => {
+                const selectedProgram = document.querySelector('input[name="program"]:checked');
+                
+                if (!selectedProgram) {
+                    showMessageBox('番組名を選択してください。');
+                    return;
+                }
+                
+                const programId = selectedProgram.value;
+                const program = programs.find(p => p.id === programId);
+                const programName = program.type === 'regular' ? `${program.baseName}${program.day}` : program.name;
+
+                if (!reportedPrograms.includes(programName)) {
+                    reportedPrograms.push(programName);
+                    saveReportedPrograms();
+                }
+
+                const message = `🚨 到着報告 🚨\n\n番組名: ${programName}\n\n担当者が現地に到着しました。準備を開始します。👍`;
+                
+                sendToGoogleChat(message);
+            };
+
+            arrivalButton.addEventListener('click', handleArrivalReport);
+            
+            const handleAddProgram = () => {
+                const programNameInput = document.getElementById('programNameInput');
+                const programType = document.querySelector('input[name="programType"]:checked').value;
+                let scheduledTime = '';
+                let day = '';
+                let baseName = programNameInput.value.trim();
+                let name = baseName;
+
+                if (programType === 'regular') {
+                    const regularTimeInput = document.getElementById('regularTimeInput');
+                    const selectedDay = document.querySelector('input[name="day"]:checked');
+                    if (!selectedDay || !regularTimeInput.value) {
+                         showMessageBox('曜日と時間を入力してください。');
+                         return;
+                    }
+                    scheduledTime = regularTimeInput.value;
+                    day = selectedDay.value;
+                    name = `${baseName}${selectedDay.value}`;
+                } else if (programType === 'special') {
+                    const specialTimeInput = document.getElementById('specialTimeInput');
+                    if (!specialTimeInput.value) {
+                        showMessageBox('日時を入力してください。');
+                        return;
+                    }
+                    scheduledTime = specialTimeInput.value;
+                }
+
+                if (!name) {
+                    showMessageBox('番組名を入力してください。');
+                    return;
+                }
+                
+                const newId = `program${Date.now()}`;
+                const newProgram = { id: newId, name: name, baseName: baseName, type: programType, day: day, scheduledTime: scheduledTime };
+                
+                programs.push(newProgram);
+                
+                savePrograms();
+                renderSettingsList();
+                renderProgramRadioButtons(); 
+                
+                programNameInput.value = '';
+                if (document.getElementById('regularTimeInput')) document.getElementById('regularTimeInput').value = '';
+                if (document.getElementById('specialTimeInput')) document.getElementById('specialTimeInput').value = '';
+                
+                showMessageBox('新しい番組を追加しました。');
+            };
+
+            const handleDeleteProgram = (e) => {
+                const programId = e.target.closest('button').dataset.id;
+                const programToDelete = programs.find(p => p.id === programId);
+
+                programs = programs.filter(p => p.id !== programId);
+                
+                const reportedProgramName = programToDelete.name;
+                if (reportedProgramName) {
+                    reportedPrograms = reportedPrograms.filter(name => name !== reportedProgramName);
+                    saveReportedPrograms();
+                }
+
+                savePrograms();
+                renderSettingsList();
+                renderProgramRadioButtons(); 
+                showMessageBox('番組を削除しました。');
+            };
+
+            function setupSettingsEventListeners() {
+                const programNameInput = document.getElementById('programNameInput');
+                const saveProgramButton = document.getElementById('saveProgramButton');
+                const programTypeRadios = document.getElementById('programTypeRadios');
+                const regularDayRadios = document.getElementById('regularDayRadios');
+                const timeInputsDiv = document.getElementById('timeInputs');
+
+                if (saveProgramButton) {
+                    saveProgramButton.addEventListener('click', handleAddProgram);
+                }
+                
+                const inlineEditFields = document.querySelectorAll('.inline-editable');
+                if (inlineEditFields) {
+                    inlineEditFields.forEach(field => {
+                        field.addEventListener('click', handleInlineEdit);
+                    });
+                }
+                
+                const deleteButtons = document.querySelectorAll('.delete-btn');
+                if (deleteButtons) {
+                    deleteButtons.forEach(button => {
+                        button.addEventListener('click', handleDeleteProgram);
+                    });
+                }
+                
+                if (programTypeRadios) {
+                    programTypeRadios.addEventListener('change', (e) => {
+                        if (e.target.value === 'regular') {
+                            if (regularDayRadios) regularDayRadios.classList.remove('hidden');
+                            timeInputsDiv.innerHTML = `<input type="time" id="regularTimeInput" class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500">`;
+                        } else if (e.target.value === 'special') {
+                            if (regularDayRadios) regularDayRadios.classList.add('hidden');
+                            timeInputsDiv.innerHTML = `<input type="datetime-local" id="specialTimeInput" class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500">`;
+                        }
+                    });
+                }
+            }
+            
+            renderProgramRadioButtons();
+            
+            backButton.addEventListener('click', () => {
+                mainApp.style.transform = 'translateX(0)';
+                settingsApp.style.left = '100%';
+                renderProgramRadioButtons();
+            });
+
+            settingsButton.addEventListener('click', () => {
+                mainApp.style.transform = 'translateX(-100%)';
+                settingsApp.style.left = '0';
+                renderSettingsList();
+                setupSettingsEventListeners();
+            });
+
+            if (reminderRange && rangeValue) {
+                reminderRange.addEventListener('input', (e) => {
+                    rangeValue.textContent = e.target.value;
+                });
+                reminderRange.value = reminderRangeValue;
+                rangeValue.textContent = reminderRangeValue;
+                reminderRange.addEventListener('change', (e) => {
+                    reminderRangeValue = e.target.value;
+                    saveReminderSettings(reminderRangeValue);
+                });
+            }
+        });
+    </script>
+</body>
+</html>
